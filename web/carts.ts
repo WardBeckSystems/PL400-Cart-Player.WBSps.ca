@@ -15,9 +15,10 @@
  */
 
 import { ShownTimer } from '../../src/modules/visible-loop';
+import { tapBase } from '../../src/core/tap-base';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** One cart as /api/carts gives it: track, name, length and position in s, and its state. */
 export interface Cart { track: string; name: string; secs: number; pos_s: number; playing: boolean; loop: boolean; ready: boolean; error: string }
