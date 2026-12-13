@@ -2,33 +2,42 @@
 
 The cart player: four carts on one module, eight PL400s in the CARTS rack.
 
-## Automated
+## Automated test
 
-From the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca), where this repo is a submodule):
+Run this command in the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca), where this repo is a
+submodule):
 
 ```sh
 node tools/module-test.mjs PL400.WBSps.ca
 ```
 
-It runs what [test/module-test.json](test/module-test.json) lists:
+The command uses [test/module-test.json](test/module-test.json). It checks these items:
 
-- links: every link in this repo's Markdown and HTML resolves, files tracked by git, `#anchors` on their headings
-- browser: the XTM built and opened headless, TONES → CARTS pressed: at least 9 modules; PL400 shown; no part spilling out of a module, no script error
-- api (when the Tap answers on :8467, GET only): `/api/carts` answers 200 JSON with the listed keys
+| Check | What it checks |
+|---|---|
+| Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` goes to a heading. |
+| The XTM, headless, on TONES → CARTS | Min. 9 modules. The PL400 shows. No part is outside its module. No script error. |
+| `GET /api/carts` (only when the Tap answers on :8467) | Status 200, JSON with the keys `modules`, `current` and `running` |
 
-Exit 0: every part passed or was skipped. A failure says why under the summary table; the screenshot is in the scratch folder.
+Exit 0: each check passed or was skipped. On a failure, the reason is below the summary table. The screenshot is in
+the scratch folder.
 
-## By hand
+## Test by hand
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
-1. Open TONES → CARTS. Each PL400 shows four carts on its red screens.
-2. Click a cart's screen: the library opens; pick a track: it is written into the playlist at that place.
-3. Press PLAY: the cart plays from the top (green screen, lit key); it blinks in its last 10 %. Press again: it stops.
-4. Latch LOOP: at its end the cart starts again.
-5. Turn the top screw: the next four tracks of the playlist.
+1. Open TONES → CARTS. Make sure that each PL400 shows four carts on its red screens.
+2. Click the screen of a cart. Make sure that the library opens. Pick a track. Make sure that it goes into the
+   playlist at that place.
+3. Push PLAY. Make sure that the cart plays from the start (green screen, key on), and that the key blinks in the
+   last 10 %. Push PLAY again. Make sure that the cart stops.
+4. Latch LOOP. Make sure that the cart starts again at its end.
+5. Click the top screw. Make sure that the next four tracks of the playlist show.
+
+Last test by hand: not recorded.
 
 ## Links
 
-[.github/workflows/links.yml](.github/workflows/links.yml) checks every Markdown link on each push, pull request and weekly
-(two at a time; a 429 counts as fine). Outside links from here: add `--external` to the command above.
+[.github/workflows/links.yml](.github/workflows/links.yml) checks each Markdown link on each push, each pull request
+and each week (two at a time; a 429 counts as a pass). To check outside links too, add `--external` to the command
+above.
