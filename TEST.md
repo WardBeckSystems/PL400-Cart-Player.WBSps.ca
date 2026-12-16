@@ -1,6 +1,6 @@
 # Test: PL400
 
-The cart player: four carts on one module, eight PL400s in the CARTS rack.
+The cart player: four carts on one module, eight PL400s in the CARTS bucket.
 
 ## Automated test
 

@@ -2,7 +2,7 @@
 
 The **PL400** cart player of the Ward-Beck XTM: four carts on one module.
 
-- The XTM shows eight PL400s in the CARTS rack, after the cart LIBRARY (**TONES → CARTS**, `src/views/carts-view.ts`).
+- The XTM shows eight PL400s in the CARTS bucket, after the cart LIBRARY (**TONES → CARTS**, `src/views/carts-view.ts`).
 - The Audio Tap plays the files (`/api/carts`, [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca) `rust/`).
 - The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
   files").
