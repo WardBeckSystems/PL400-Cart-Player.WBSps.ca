@@ -16,7 +16,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` goes to a heading. |
-| The XTM, headless, on TONES → CARTS | Min. 9 modules. The PL400 shows. No part is outside its module. No script error. |
+| The XTM, headless, on PLAYOUT → CARTS | Min. 9 modules. The PL400 shows. No part is outside its module. No script error. |
 | `GET /api/carts` (only when the Tap answers on :8467) | Status 200, JSON with the keys `modules`, `current` and `running` |
 
 Exit 0: each check passed or was skipped. On a failure, the reason is below the summary table. The screenshot is in
@@ -26,7 +26,7 @@ the scratch folder.
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
-1. Open TONES → CARTS. Make sure that each PL400 shows four carts on its red screens.
+1. Open PLAYOUT → CARTS. Make sure that each PL400 shows four carts on its red screens.
 2. Click the screen of a cart. Make sure that the library opens. Pick a track. Make sure that it goes into the
    playlist at that place.
 3. Push PLAY. Make sure that the cart plays from the start (green screen, key on), and that the key blinks in the

@@ -1,0 +1,21 @@
+{
+  "modules": [
+    {
+      "model": "PL400",
+      "name": "Cart Player",
+      "does": "FOUR CARTS INTO ONE STEREO FLOW",
+      "view": "carts",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Cart-Library.WBSps.ca", "path": "rust/src", "crate": "wbs-carts" },
+      "engine": { "plugin": "carts", "device": "pl400-*" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PICK a track on a red screen.",
+        "PUSH LOOP to repeat the track.",
+        "PUSH the number key to play or stop.",
+        "WATCH the number key light as it plays."
+      ]
+    }
+  ]
+}

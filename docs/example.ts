@@ -1,0 +1,19 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * Draws the first PL400 into an element and keeps it up to date from the Audio Tap (/api/carts). Its keys play the carts.
+ * Why: the shortest use of the face outside the CARTS view.
+ */
+import { carts } from '../web/carts';
+import { paintPl400, pl400Html } from '../web/PL400';
+
+/** Shows PL400 #1 in `el`. */
+export function showPl400(el: HTMLElement): void {
+  const draw = () => { el.innerHTML = pl400Html(0); paintPl400(el, 0); };
+  carts.onChange(draw);
+  carts.watch(el); // polls only while `el` shows
+  el.addEventListener('click', (e) => {
+    const play = (e.target as HTMLElement).closest<HTMLElement>('[data-pl-play]')?.dataset.plPlay;
+    if (play) void carts.send({ play: play.split(':').map(Number) });
+  });
+  draw();
+}
