@@ -3,7 +3,7 @@
  * The client of the CARTS rack. The TAP plays the carts (Cart-Library.WBSps.ca/rust, /api/carts).
  *
  * - The LIBRARY is a folder of audio files (~/Music/Carts).
- * - A PLAYLIST puts its tracks on the eight PL400s, four carts each, in order.
+ * - A PLAYLIST puts its tracks on the four PL400s, four carts each, in order.
  * - The top screw of each PL400 moves it on by four tracks.
  * - SAVE keeps the playlists in carts.json of the TAP.
  *
@@ -32,14 +32,14 @@ export interface Carts {
   modules: Player[]; error: string;
 }
 
-/** The number of PL400 modules in the rack. */
-export const MODS = 8;
+/** The number of PL400 modules in the rack: four, then two PL800s fill the bucket (user, 2026-12-17). */
+export const MODS = 4;
 /** The number of carts on each PL400. */
 export const CARTS = 4;
 
 /** Gives an empty cart. */
 const blankCart = (): Cart => ({ track: '', name: '', secs: 0, pos_s: 0, playing: false, loop: false, ready: false, error: '' });
-/** Gives the state with no TAP: eight PL400s with empty carts. Why: the rack draws before the first answer and when the TAP stops. */
+/** Gives the state with no TAP: four PL400s with empty carts. Why: the rack draws before the first answer and when the TAP stops. */
 const blank = (): Carts => ({
   dir: '', library: [], playlists: [], current: '', dirty: false, tracks: [], error: '',
   modules: Array.from({ length: MODS }, (_, m) => ({ flow: `wbs-carts-pl400-${m + 1}`, offset: m * CARTS, carts: Array.from({ length: CARTS }, blankCart) })),

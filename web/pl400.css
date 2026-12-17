@@ -15,3 +15,6 @@
 .pl400-mod .pl-screw { padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .pl400-mod .pl-screw:hover, .pl400-mod .pl-screw:focus-visible { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c); outline: none; }
 .pl400-mod .pl-screw:disabled { cursor: default; }
+/* the audio eye of the module's flow (user, 2026-12-17): a square in the share of a cart, never taller than the module allows */
+.pl400-mod .pl-eye { flex: 1 1 0; min-height: 0; max-height: 140px; display: flex; justify-content: center; align-items: center; padding: 4px 8px 0; }
+.pl400-mod .pl-eye canvas { height: 100%; max-width: 100%; aspect-ratio: 1; display: block; }

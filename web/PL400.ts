@@ -11,6 +11,8 @@
  *                      start. Push again: it stops. On while it plays. It blinks in the last 10 %.
  *   LOOP               Latches. At the end, the cart starts again.
  * The top screw moves the module on by four tracks in the playlist. After the last track, it goes back to the start.
+ * Under the top, the audio eye of the module's stereo flow (user, 2026-12-17: "these all should have audio eyes"),
+ * drawn by src/views/carts-view.ts.
  *
  * The TAP adds the four carts into one stereo flow, wbs-carts-pl400-<n>, with its own AES67 transmitter.
  *
@@ -38,12 +40,13 @@ function cartHtml(m: number, p: Player, c: number): string {
     </div>`;
 }
 
-/** Draws PL400 `m`: the top screw, four carts and the name. Why: the carts view draws eight PL400s. */
+/** Draws PL400 `m`: the top screw, its audio eye, four carts and the name. Why: the carts view draws four PL400s. */
 export function pl400Html(m: number): string {
   const p = carts.s.modules[m]!;
   const n = carts.s.tracks.length;
   return `<section class="wbs-mod pl400-mod" data-pl="${m}" aria-label="PL400 cart player #${m + 1}" title="${esc(`PL400 #${m + 1}: four carts on ${p.flow} (stereo)${carts.online ? '' : ' · start the Ward-Beck Audio Tap: it plays the carts'}`)}">
     <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${m}" aria-label="${esc(`PL400 #${m + 1}: the next four tracks`)}" title="${esc(`The next four tracks (now ${p.offset + 1}-${p.offset + CARTS} of ${n})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
+    <div class="pl-eye"><canvas data-pl-eye="${m}" role="img" aria-label="${esc(`PL400 #${m + 1}: the audio eye of ${p.flow}`)}"></canvas></div>
     ${Array.from({ length: CARTS }, (_, c) => cartHtml(m, p, c)).join('')}
     <div class="wbs-mod-does">CART PLAYER</div>
   </section>`;

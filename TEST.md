@@ -1,6 +1,6 @@
 # Test: PL400
 
-The cart player: four carts on one module, eight PL400s in the CARTS bucket.
+The cart player: four carts on one module, four PL400s in the CARTS bucket, each with a stereo audio eye.
 
 ## Automated test
 

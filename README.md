@@ -8,7 +8,7 @@
 
 The **PL400** cart player of the Ward-Beck XTM: four carts on one module.
 
-- The XTM shows eight PL400s in the CARTS bucket, after the cart LIBRARY (**PLAYOUT → CARTS**, `src/views/carts-view.ts`).
+- The XTM shows four PL400s in the CARTS bucket, after the cart LIBRARY and before PL800 1-2 (**PLAYOUT → CARTS**, `src/views/carts-view.ts`).
 - The Audio Tap plays the files (`/api/carts`, [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca) `rust/`).
 - The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
   files").
@@ -137,7 +137,7 @@ Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.
 | `fn status() -> Value` | Gives the state for GET /api/carts. |
 | `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the bucket (GET /api/plugins): the library, then PL400 1 … 8. |
 | `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/carts: each key of the body that it knows, in a fixed order. |
-| `fn start()` | Loads the carts and starts the write loop of the eight PL400 flows. |
+| `fn start()` | Loads the carts and starts the write loop of the four PL400 flows. |
 | `fn plug()` | Plugs the cart players into the host, and starts them 3 s later. |
 | `fn library_dir() -> PathBuf` | Gives the library folder: WBS_CARTS_DIR, else ~/Music/Carts. |
 | `const SAMPLE_RATE: u32 = 48_000` | The sample rate of the PL400 flows, Hz. |
