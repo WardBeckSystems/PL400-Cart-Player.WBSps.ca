@@ -1,11 +1,55 @@
 # PL400 Cart Player
 
+<!-- made:top -->
+| Module | What it does | Live module | Archive document | Core code |
+|---|---|---|---|---|
+| **PL400 Cart Player** | FOUR CARTS INTO ONE STEREO FLOW | [#carts](https://xtm.wbsps.ca/#carts) | new module | [wbs-carts](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src) |
+<!-- /made:top -->
+
 The **PL400** cart player of the Ward-Beck XTM: four carts on one module.
 
 - The XTM shows eight PL400s in the CARTS bucket, after the cart LIBRARY (**PLAYOUT → CARTS**, `src/views/carts-view.ts`).
 - The Audio Tap plays the files (`/api/carts`, [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca) `rust/`).
 - The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
   files").
+
+## Front
+
+<!-- made:front -->
+<img src="docs/front.png" alt="The front of the PL400 Cart Player" height="560">
+<!-- /made:front -->
+
+## In its bucket
+
+<!-- made:bucket -->
+<img src="docs/bucket.png" alt="The whole bucket: CARTS in the XTM" width="100%">
+<!-- /made:bucket -->
+
+## Its board
+
+<!-- made:board -->
+Hold the model number PL400 for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
+## How to use
+
+<!-- made:use -->
+Open the XTM at [#carts](https://xtm.wbsps.ca/#carts). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
+
+1. PICK a track on a red screen.
+2. PUSH LOOP to repeat the track.
+3. PUSH the number key to play or stop.
+4. WATCH the number key light as it plays.
+<!-- /made:use -->
+
+Put files in the library with the [M748L Cart Library](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca), at the
+left end of the bucket. Then each PL400 plays four tracks of the playlist.
+
+- The number on a key is the place of the track in the playlist.
+- All four carts can play at the same time. They add together on one stereo flow.
+- A file loads into memory first. The screen shows `LOADING` until it can play.
 
 ## Controls
 
@@ -21,29 +65,43 @@ The Tap adds the four carts into one stereo 48 kHz flow, `wbs-carts-pl400-<n>`, 
 The library folder is `~/Music/Carts` (or `WBS_CARTS_DIR`). The Tap plays WAV, AIFF, FLAC, MP3, AAC / M4A, ALAC and
 Ogg Vorbis.
 
-## How to use
+## Ins and outs
 
-Put files in the library with the [M748L Cart Library](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca), at the
-left end of the bucket. Then each PL400 plays four tracks of the playlist.
+<!-- made:io -->
+| Module |  | Flow | Channels | Rate |
+|---|---|---|---|---|
+| PL400 | out | `wbs-carts-pl400-<n>` | – | – |
 
-- The number on a key is the place of the track in the playlist.
-- All four carts can play at the same time. They add together on one stereo flow.
-- A file loads into memory first. The screen shows `LOADING` until it can play.
-
-## Build with it
-
-[docs/example.ts](docs/example.ts) draws one PL400 in a page element and plays its carts. The audio engine is the crate
-`wbs-carts` in [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca); its example is there.
-
-## Reuse it
-
-- **From another program:** `POST /api/carts` with `{"play": [0, 0]}` starts or stops the first cart of PL400 #1.
-- **The face:** `pl400Html(m)` gives the HTML and `paintPl400(root, m)` paints the state. They need the dot matrix and the
-  styles of the XTM.
-- **The client:** `carts` in [web/carts.ts](web/carts.ts) holds the state, polls while its element shows, and sends changes.
-- **The audio:** route the flow `wbs-carts-pl400-<n>` to any input of the Tap.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `carts/1/screw` is `FireCarts1Screw`.
+<!-- /made:io -->
 
 ## API
+
+<!-- made:api -->
+The Tap answers on `http://localhost:8467`. The answers below are from a Tap with no settings, cut where "…" stands. Send a body with `curl -s localhost:8467/<route> -d '<body>'`. The plugin `carts` of the Tap answers here; its code is not in this repo.
+
+**`GET /api/carts`**
+
+```json
+{
+  "running": true,
+  "dir": "~/Music/Carts",
+  "library": [],
+  "playlists": ["CARTS 1"],
+  "current": "CARTS 1",
+  "dirty": false,
+  "tracks": [],
+  "modules": [{ "flow": "wbs-carts-pl400-1", "offset": 0, "carts": ["… 4 items"] }, "… 7 more"],
+  "error": ""
+}
+```
+
+**`POST /api/carts`**. The answer is the new state, as `GET` gives it.
+
+```jsonc
+{"screw":0}
+```
+<!-- /made:api -->
 
 ```
 GET  /api/carts    {dir, library, playlists, current, dirty, tracks, modules: [{flow, offset, carts}], error, running}
@@ -51,6 +109,127 @@ POST /api/carts    a change (play, loop, pick, screw …); the answer is the new
 ```
 
 The fields of `Cart`, `Player`, `LibTrack` and `Carts` are in `web/carts.ts`.
+
+## Parameters
+
+<!-- made:params -->
+| Path | Label | Kind | Range | Unit | Step |  |
+|---|---|---|---|---|---|---|
+| `carts/<n>/screw`, n = 1 … 8 | PL400 1 · NEXT 4 | action | – | – | – | fire |
+| `carts/<n>/<m>/playing`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · PLAYING | bool | true, false | – | – | get |
+| `carts/<n>/<m>/play`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · PLAY / STOP | action | – | – | – | fire |
+| `carts/<n>/<m>/loop`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · LOOP | bool | true, false | – | – | get |
+| `carts/<n>/<m>/loop/toggle`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · LOOP KEY | action | – | – | – | fire |
+| `carts/<n>/<m>/track`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · TRACK | text | – | – | – | get |
+
+All of them, with their values now: `GET /api/params`.
+<!-- /made:params -->
+
+## Hooks and handles
+
+<!-- made:hooks -->
+### DSP and engine
+
+Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src)
+
+| Public item | What it does |
+|---|---|
+| `fn status() -> Value` | Gives the state for GET /api/carts. |
+| `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the bucket (GET /api/plugins): the library, then PL400 1 … 8. |
+| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/carts: each key of the body that it knows, in a fixed order. |
+| `fn start()` | Loads the carts and starts the write loop of the eight PL400 flows. |
+| `fn plug()` | Plugs the cart players into the host, and starts them 3 s later. |
+| `fn library_dir() -> PathBuf` | Gives the library folder: WBS_CARTS_DIR, else ~/Music/Carts. |
+| `const SAMPLE_RATE: u32 = 48_000` | The sample rate of the PL400 flows, Hz. |
+| `const MODS: usize = 8` | The number of PL400s in the bucket. |
+| `const CARTS: usize = 4` | The number of carts on each PL400. |
+| `fn flow_id(m: usize) -> String` | Gives the MXL flow id of PL400 `m` (0-based): `wbs-carts-pl400-<m + 1>`. |
+
+### Face
+
+| Export | File | What it is |
+|---|---|---|
+| `const PL_COLS` | [web/PL400.ts](web/PL400.ts) | The number of characters in each row of the screen. |
+| `pl400Html(m)` | [web/PL400.ts](web/PL400.ts) | Draws PL400 `m`: the top screw, four carts and the name. |
+| `paintPl400(root, m)` | [web/PL400.ts](web/PL400.ts) | Updates the screens and keys of PL400 `m` after each answer of the TAP: green and on while it plays, the key blinks in the last 10 %. |
+| `const MODS` | [web/carts.ts](web/carts.ts) | The number of PL400 modules in the bucket. |
+| `const CARTS` | [web/carts.ts](web/carts.ts) | The number of carts on each PL400. |
+| `const ending` | [web/carts.ts](web/carts.ts) | Tells if a playing cart is in its last 10 %. |
+| `const nameOf` | [web/carts.ts](web/carts.ts) | Gives the name of a library track, from its path. |
+| `const clock` | [web/carts.ts](web/carts.ts) | Gives a time in seconds as m:ss. |
+| `const carts` | [web/carts.ts](web/carts.ts) | The one client of the CARTS bucket. |
+
+`data-*` handles (the code looks for them): `data-dm`, `data-pl-pick`, `data-pl-play`.
+
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-pl`, `data-pl-cart`, `data-pl-loop`, `data-pl-screw`.
+<!-- /made:hooks -->
+
+## Build with it
+
+<!-- made:build -->
+The example [docs/example.ts](docs/example.ts):
+
+```ts
+/**
+ * Draws the first PL400 into an element and keeps it up to date from the Audio Tap (/api/carts). Its keys play the carts.
+ * Why: the shortest use of the face outside the CARTS view.
+ */
+import { carts } from '../web/carts';
+import { paintPl400, pl400Html } from '../web/PL400';
+
+/** Shows PL400 #1 in `el`. */
+export function showPl400(el: HTMLElement): void {
+  const draw = () => { el.innerHTML = pl400Html(0); paintPl400(el, 0); };
+  carts.onChange(draw);
+  carts.watch(el); // polls only while `el` shows
+  el.addEventListener('click', (e) => {
+    const play = (e.target as HTMLElement).closest<HTMLElement>('[data-pl-play]')?.dataset.plPlay;
+    if (play) void carts.send({ play: play.split(':').map(Number) });
+  });
+  draw();
+}
+```
+
+Build and test:
+
+```sh
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
+[docs/example.ts](docs/example.ts) draws one PL400 in a page element and plays its carts. The audio engine is the crate
+`wbs-carts` in [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca); its example is there.
+
+## Reuse it
+
+<!-- made:reuse -->
+- **As a crate**: the DSP is [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src), in its own repo.
+- **Its engine** is the plugin `carts` of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap): use it through the routes above.
+- **As a face**: the XTM mounts this repo as `PL400.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/modules/carts-client.ts`):
+
+  ```ts
+  export { carts, clock, nameOf, MODS, CARTS, type Cart, type Player, type LibTrack, type Carts } from '../../PL400.WBSps.ca/web/carts';
+  ```
+- **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
+<!-- /made:reuse -->
+
+- **From another program:** `POST /api/carts` with `{"play": [0, 0]}` starts or stops the first cart of PL400 #1.
+- **The face:** `pl400Html(m)` gives the HTML and `paintPl400(root, m)` paints the state. They need the dot matrix and the
+  styles of the XTM.
+- **The client:** `carts` in [web/carts.ts](web/carts.ts) holds the state, polls while its element shows, and sends changes.
+- **The audio:** route the flow `wbs-carts-pl400-<n>` to any input of the Tap.
+
+## Test
+
+<!-- made:test -->
+The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
+
+```sh
+node tools/module-test.mjs PL400.WBSps.ca
+```
+<!-- /made:test -->
 
 ## Files
 
@@ -65,8 +244,6 @@ The fields of `Cart`, `Player`, `LibTrack` and `Carts` are in `web/carts.ts`.
 
 The LIBRARY face of [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca) uses the same
 client through the shell (`src/modules/carts-client.ts`).
-
-Test procedure and link check: [TEST.md](TEST.md).
 
 ## Licence
 
