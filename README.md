@@ -3,13 +3,13 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **PL400 Cart Player** | FOUR CARTS INTO ONE STEREO FLOW | [#carts](https://xtm.wbsps.ca/#carts) | new module | [wbs-carts](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src) |
+| **PL400 Cart Player** | FOUR CARTS INTO ONE STEREO FLOW | [#carts](https://xtm.wbsps.ca/#carts) | new module | [wbs-carts](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 The **PL400** cart player of the Ward-Beck XTM: four carts on one module.
 
 - The XTM shows eight PL400s in the CARTS bucket, after the cart LIBRARY (**PLAYOUT → CARTS**, `src/views/carts-view.ts`).
-- The Audio Tap plays the files (`/api/carts`, [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca) `rust/`).
+- The Audio Tap plays the files (`/api/carts`, [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca) `rust/`).
 - The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
   files").
 
@@ -44,7 +44,7 @@ Open the XTM at [#carts](https://xtm.wbsps.ca/#carts). The [Ward-Beck Audio Tap]
 4. WATCH the number key light as it plays.
 <!-- /made:use -->
 
-Put files in the library with the [M748L Cart Library](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca), at the
+Put files in the library with the [M748L Cart Library](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca), at the
 left end of the bucket. Then each PL400 plays four tracks of the playlist.
 
 - The number on a key is the place of the track in the playlist.
@@ -130,7 +130,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|
@@ -200,12 +200,12 @@ npm install && npx vite
 <!-- /made:build -->
 
 [docs/example.ts](docs/example.ts) draws one PL400 in a page element and plays its carts. The audio engine is the crate
-`wbs-carts` in [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca); its example is there.
+`wbs-carts` in [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca); its example is there.
 
 ## Reuse it
 
 <!-- made:reuse -->
-- **As a crate**: the DSP is [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src), in its own repo.
+- **As a crate**: the DSP is [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca/tree/main/rust/src), in its own repo.
 - **Its engine** is the plugin `carts` of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap): use it through the routes above.
 - **As a face**: the XTM mounts this repo as `PL400.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/modules/carts-client.ts`):
 
@@ -242,7 +242,7 @@ node tools/module-test.mjs PL400.WBSps.ca
 | `module.json` | The card of the module: its number, its engine and its guide |
 | `test/module-test.json` | The view, the models and the API keys that `tools/module-test.mjs` checks |
 
-The LIBRARY face of [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca) uses the same
+The LIBRARY face of [Cart-Library.WBSps.ca](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca) uses the same
 client through the shell (`src/modules/carts-client.ts`).
 
 ## Licence
