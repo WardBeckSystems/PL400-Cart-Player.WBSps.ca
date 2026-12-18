@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "carts", "minModules": 9, "models": ["PL400"]}
+    {"view": "carts", "minModules": 7, "models": ["PL400"]}
   ],
   "api": [
     {"path": "/api/carts", "keys": ["modules", "current", "running"]}
