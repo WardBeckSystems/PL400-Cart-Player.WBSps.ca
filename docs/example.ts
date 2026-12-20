@@ -6,13 +6,13 @@
 import { carts } from '../web/carts';
 import { paintPl400, pl400Html } from '../web/PL400';
 
-/** Shows PL400 #1 in `el`. */
-export function showPl400(el: HTMLElement): void {
-  const draw = () => { el.innerHTML = pl400Html(0); paintPl400(el, 0); };
+/** Shows PL400 #1 in `host`. */
+export function showPl400(host: HTMLElement): void {
+  const draw = () => { host.innerHTML = pl400Html(0); paintPl400(host, 0); };
   carts.onChange(draw);
-  carts.watch(el); // polls only while `el` shows
-  el.addEventListener('click', (e) => {
-    const play = (e.target as HTMLElement).closest<HTMLElement>('[data-pl-play]')?.dataset.plPlay;
+  carts.watch(host); // polls only while `host` shows
+  host.addEventListener('click', (clickEvent) => {
+    const play = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-pl-play]')?.dataset.plPlay;
     if (play) void carts.send({ play: play.split(':').map(Number) });
   });
   draw();

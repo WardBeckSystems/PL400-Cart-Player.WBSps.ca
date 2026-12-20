@@ -20,11 +20,11 @@ import { tapBase } from '../../src/core/tap-base';
 /** The address of the TAP. */
 const DAEMON = tapBase();
 
-/** One cart as /api/carts gives it: track, name, length and position in s, and its state. */
+/** One cart as /api/carts gives it: track, name, length and position in seconds, and its state. */
 export interface Cart { track: string; name: string; secs: number; pos_s: number; playing: boolean; loop: boolean; ready: boolean; error: string }
 /** One PL400: its output flow, its first place in the playlist, and its four carts. */
 export interface Player { flow: string; offset: number; carts: Cart[] }
-/** One file of the library: path, name and length in s. */
+/** One file of the library: path, name and length in seconds. */
 export interface LibTrack { path: string; name: string; secs: number }
 /** The whole state of GET /api/carts. Why: the faces draw from this one object. */
 export interface Carts {
@@ -42,20 +42,20 @@ const blankCart = (): Cart => ({ track: '', name: '', secs: 0, pos_s: 0, playing
 /** Gives the state with no TAP: four PL400s with empty carts. Why: the rack draws before the first answer and when the TAP stops. */
 const blank = (): Carts => ({
   dir: '', library: [], playlists: [], current: '', dirty: false, tracks: [], error: '',
-  modules: Array.from({ length: MODS }, (_, m) => ({ flow: `wbs-carts-pl400-${m + 1}`, offset: m * CARTS, carts: Array.from({ length: CARTS }, blankCart) })),
+  modules: Array.from({ length: MODS }, (_, module) => ({ flow: `wbs-carts-pl400-${module + 1}`, offset: module * CARTS, carts: Array.from({ length: CARTS }, blankCart) })),
 });
 
 /** Tells if a playing cart is in its last 10 %. Why: the PLAY key blinks then (user, 2026-12-06: "it blinks when 10% left"). */
-export const ending = (c: Cart): boolean => c.playing && c.secs > 0 && c.secs - c.pos_s <= c.secs * 0.1;
+export const ending = (cart: Cart): boolean => cart.playing && cart.secs > 0 && cart.secs - cart.pos_s <= cart.secs * 0.1;
 
 /** Gives the name of a library track, from its path. Why: the playlist holds paths, and the faces show names. */
-export const nameOf = (s: Carts, path: string): string =>
-  s.library.find((t) => t.path === path)?.name ?? path.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+export const nameOf = (state: Carts, path: string): string =>
+  state.library.find((track) => track.path === path)?.name ?? path.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
 
 /** Gives a time in seconds as m:ss. Why: the library shows the length of each track. */
-export const clock = (secs: number): string => {
-  const t = Math.max(0, Math.round(secs));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+export const clock = (seconds: number): string => {
+  const wholeSeconds = Math.max(0, Math.round(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, '0')}`;
 };
 
 /** The poller and sender of /api/carts. Why: one client keeps one state for all the faces of the rack. */
@@ -70,19 +70,19 @@ class CartsClient {
   private busy = false;
 
   /** Adds a listener for a change of shape. Why: the views redraw only then. */
-  onChange(cb: () => void): void { this.listeners.add(cb); }
+  onChange(listener: () => void): void { this.listeners.add(listener); }
   /** Calls each listener. */
-  private emit(): void { this.listeners.forEach((cb) => cb()); }
-  /** Polls only while `el` shows. Why: hidden views must not load the TAP ("lazy off screen"). */
-  watch(el: Element): void { this.timer.watch(el); }
+  private emit(): void { this.listeners.forEach((listener) => listener()); }
+  /** Polls only while `element` shows. Why: hidden views must not load the TAP ("lazy off screen"). */
+  watch(element: Element): void { this.timer.watch(element); }
 
   /** Keeps a new state from the TAP and tells the listeners when its shape changed. */
-  private take(d: Partial<Carts>): void {
-    this.s = { ...blank(), ...d } as Carts;
+  private take(reply: Partial<Carts>): void {
+    this.s = { ...blank(), ...reply } as Carts;
     this.online = true;
     this.stamp++;
     const shape = JSON.stringify([this.s.library, this.s.playlists, this.s.current, this.s.dirty, this.s.tracks, this.s.error,
-      this.s.modules.map((m) => [m.offset, m.carts.map((c) => [c.track, c.loop, c.ready, c.error])])]);
+      this.s.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
@@ -103,8 +103,8 @@ class CartsClient {
   async send(body: Record<string, unknown>): Promise<void> {
     if (!this.online) return;
     try {
-      const r = await fetch(`${DAEMON}/api/carts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (r.ok) this.take(await r.json());
+      const response = await fetch(`${DAEMON}/api/carts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (response.ok) this.take(await response.json());
     } catch { /* The next poll gives the state. */ }
   }
 }

@@ -22,50 +22,50 @@
 import { carts, ending, CARTS, type Player } from './carts';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 
-/** Escapes text for HTML. */
-const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). */
+const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The number of characters in each row of the screen. Why: the carts view uses the same width. */
-export const PL_COLS = 8;
+export const PL_COLUMNS = 8;
 
-/** Draws cart `c` of PL400 `m`: its screen, PLAY and LOOP. Why: the four carts have the same layout. */
-function cartHtml(m: number, p: Player, c: number): string {
-  const k = p.carts[c]!, place = p.offset + c + 1, on = carts.online;
-  const what = k.track ? `${k.name}${k.error ? ` · ${k.error}` : ''}` : 'empty: click to pick a track';
-  return `<div class="wbs-mod-grp pl-cart" data-pl-cart="${m}:${c}">
-      <span class="dm-name pl-scr" role="button" tabindex="0" aria-haspopup="listbox" data-pl-pick="${m}:${c}" aria-label="${esc(`PL400 #${m + 1} cart ${c + 1}: ${what}`)}" title="${esc(what)}"></span>
+/** Draws cart `cartIndex` of PL400 `module`: its screen, PLAY and LOOP. Why: the four carts have the same layout. */
+function cartHtml(module: number, player: Player, cartIndex: number): string {
+  const cart = player.carts[cartIndex]!, place = player.offset + cartIndex + 1, on = carts.online;
+  const what = cart.track ? `${cart.name}${cart.error ? ` · ${cart.error}` : ''}` : 'empty: click to pick a track';
+  return `<div class="wbs-mod-grp pl-cart" data-pl-cart="${module}:${cartIndex}">
+      <span class="dm-name pl-scr" role="button" tabindex="0" aria-haspopup="listbox" data-pl-pick="${module}:${cartIndex}" aria-label="${escapeHtml(`PL400 #${module + 1} cart ${cartIndex + 1}: ${what}`)}" title="${escapeHtml(what)}"></span>
       <div class="pl-keys">
-        <button type="button" class="wbs-key pl-play" data-pl-play="${m}:${c}" aria-pressed="false"${on && k.track ? '' : ' disabled'} title="${esc(k.track ? `PLAY ${k.name}: from the top; again to stop` : 'an empty cart')}">${place}</button>
-        <button type="button" class="wbs-key pl-loop${k.loop ? ' active' : ''}" data-pl-loop="${m}:${c}" aria-pressed="${k.loop}"${on ? '' : ' disabled'} title="LOOP: at its end the cart starts again">LOOP</button>
+        <button type="button" class="wbs-key pl-play" data-pl-play="${module}:${cartIndex}" aria-pressed="false"${on && cart.track ? '' : ' disabled'} title="${escapeHtml(cart.track ? `PLAY ${cart.name}: from the top; again to stop` : 'an empty cart')}">${place}</button>
+        <button type="button" class="wbs-key pl-loop${cart.loop ? ' active' : ''}" data-pl-loop="${module}:${cartIndex}" aria-pressed="${cart.loop}"${on ? '' : ' disabled'} title="LOOP: at its end the cart starts again">LOOP</button>
       </div>
     </div>`;
 }
 
-/** Draws PL400 `m`: the top screw, its audio flux capacitor, four carts and the name. Why: the carts view draws four PL400s. */
-export function pl400Html(m: number): string {
-  const p = carts.s.modules[m]!;
-  const n = carts.s.tracks.length;
-  return `<section class="wbs-mod pl400-mod" data-pl="${m}" aria-label="PL400 cart player #${m + 1}" title="${esc(`PL400 #${m + 1}: four carts on ${p.flow} (stereo)${carts.online ? '' : ' · start the Ward-Beck Audio Tap: it plays the carts'}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${m}" aria-label="${esc(`PL400 #${m + 1}: the next four tracks`)}" title="${esc(`The next four tracks (now ${p.offset + 1}-${p.offset + CARTS} of ${n})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
-    <div class="pl-eye"><canvas data-pl-eye="${m}" role="img" aria-label="${esc(`PL400 #${m + 1}: the audio flux capacitor of ${p.flow}`)}"></canvas></div>
-    ${Array.from({ length: CARTS }, (_, c) => cartHtml(m, p, c)).join('')}
+/** Draws PL400 `module`: the top screw, its audio flux capacitor, four carts and the name. Why: the carts view draws four PL400s. */
+export function pl400Html(module: number): string {
+  const player = carts.s.modules[module]!;
+  const trackCount = carts.s.tracks.length;
+  return `<section class="wbs-mod pl400-mod" data-pl="${module}" aria-label="PL400 cart player #${module + 1}" title="${escapeHtml(`PL400 #${module + 1}: four carts on ${player.flow} (stereo)${carts.online ? '' : ' · start the Ward-Beck Audio Tap: it plays the carts'}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${module}" aria-label="${escapeHtml(`PL400 #${module + 1}: the next four tracks`)}" title="${escapeHtml(`The next four tracks (now ${player.offset + 1}-${player.offset + CARTS} of ${trackCount})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
+    <div class="pl-eye"><canvas data-pl-eye="${module}" role="img" aria-label="${escapeHtml(`PL400 #${module + 1}: the audio flux capacitor of ${player.flow}`)}"></canvas></div>
+    ${Array.from({ length: CARTS }, (_, cartIndex) => cartHtml(module, player, cartIndex)).join('')}
     <div class="wbs-mod-does">CART PLAYER</div>
   </section>`;
 }
 
-/** Updates the screens and keys of PL400 `m` after each answer of the TAP: green and on while it plays, the key blinks in the last 10 %. Why: a full redraw on each answer costs too much. */
-export function paintPl400(root: ParentNode, m: number): void {
-  const p = carts.s.modules[m]!;
-  p.carts.forEach((k, c) => {
-    const id = `${m}:${c}`;
-    const scr = root.querySelector<HTMLElement>(`[data-pl-pick="${id}"]`);
-    const text = k.track ? (k.ready || k.error ? k.name : 'LOADING') : '';
-    const look = `${text}|${k.playing}`;
-    if (scr && scr.dataset.dm !== look) { scr.dataset.dm = look; setDotName(scr, text, PL_COLS, k.playing ? 'green' : 'red', 2); }
+/** Updates the screens and keys of PL400 `module` after each answer of the TAP: green and on while it plays, the key blinks in the last 10 %. Why: a full redraw on each answer costs too much. */
+export function paintPl400(root: ParentNode, module: number): void {
+  const player = carts.s.modules[module]!;
+  player.carts.forEach((cart, cartIndex) => {
+    const id = `${module}:${cartIndex}`;
+    const screen = root.querySelector<HTMLElement>(`[data-pl-pick="${id}"]`);
+    const text = cart.track ? (cart.ready || cart.error ? cart.name : 'LOADING') : '';
+    const look = `${text}|${cart.playing}`;
+    if (screen && screen.dataset.dm !== look) { screen.dataset.dm = look; setDotName(screen, text, PL_COLUMNS, cart.playing ? 'green' : 'red', 2); }
     const play = root.querySelector<HTMLElement>(`[data-pl-play="${id}"]`);
     if (play) {
-      play.classList.toggle('active', k.playing);
-      play.setAttribute('aria-pressed', String(k.playing));
-      play.classList.toggle('pl-ending', ending(k));
+      play.classList.toggle('active', cart.playing);
+      play.setAttribute('aria-pressed', String(cart.playing));
+      play.classList.toggle('pl-ending', ending(cart));
     }
   });
 }
