@@ -108,7 +108,7 @@ GET  /api/carts    {dir, library, playlists, current, dirty, tracks, modules: [{
 POST /api/carts    a change (play, loop, pick, screw …); the answer is the new state
 ```
 
-The fields of `Cart`, `Player`, `LibTrack` and `Carts` are in `web/carts.ts`.
+The fields of `Cart`, `Player`, `LibraryTrack` and `Carts` are in `web/carts.ts`.
 
 ## Parameters
 
@@ -210,7 +210,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `PL400.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/modules/carts-client.ts`):
 
   ```ts
-  export { carts, clock, nameOf, MODS, CARTS, type Cart, type Player, type LibTrack, type Carts } from '../../PL400.WBSps.ca/web/carts';
+  export { carts, clock, nameOf, MODS, CARTS, type Cart, type Player, type LibraryTrack, type Carts } from '../../PL400.WBSps.ca/web/carts';
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->

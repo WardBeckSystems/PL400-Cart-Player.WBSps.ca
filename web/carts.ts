@@ -25,10 +25,10 @@ export interface Cart { track: string; name: string; secs: number; pos_s: number
 /** One PL400: its output flow, its first place in the playlist, and its four carts. */
 export interface Player { flow: string; offset: number; carts: Cart[] }
 /** One file of the library: path, name and length in seconds. */
-export interface LibTrack { path: string; name: string; secs: number }
+export interface LibraryTrack { path: string; name: string; secs: number }
 /** The whole state of GET /api/carts. Why: the faces draw from this one object. */
 export interface Carts {
-  dir: string; library: LibTrack[]; playlists: string[]; current: string; dirty: boolean; tracks: string[];
+  dir: string; library: LibraryTrack[]; playlists: string[]; current: string; dirty: boolean; tracks: string[];
   modules: Player[]; error: string;
 }
 
@@ -60,7 +60,7 @@ export const clock = (seconds: number): string => {
 
 /** The poller and sender of /api/carts. Why: one client keeps one state for all the faces of the rack. */
 class CartsClient {
-  s: Carts = blank();
+  state: Carts = blank();
   online = false;
   /** Increases with each answer (for the lamps). `shape` changes only when more than the playheads changed (for a redraw). */
   stamp = 0;
@@ -78,11 +78,11 @@ class CartsClient {
 
   /** Keeps a new state from the TAP and tells the listeners when its shape changed. */
   private take(reply: Partial<Carts>): void {
-    this.s = { ...blank(), ...reply } as Carts;
+    this.state = { ...blank(), ...reply } as Carts;
     this.online = true;
     this.stamp++;
-    const shape = JSON.stringify([this.s.library, this.s.playlists, this.s.current, this.s.dirty, this.s.tracks, this.s.error,
-      this.s.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
+    const shape = JSON.stringify([this.state.library, this.state.playlists, this.state.current, this.state.dirty, this.state.tracks, this.state.error,
+      this.state.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
@@ -93,7 +93,7 @@ class CartsClient {
     try {
       this.take(await (await fetch(`${DAEMON}/api/carts`, { cache: 'no-store' })).json());
     } catch {
-      if (this.online || !this.shape) { this.online = false; this.s = blank(); this.shape = 'off'; this.stamp++; this.emit(); }
+      if (this.online || !this.shape) { this.online = false; this.state = blank(); this.shape = 'off'; this.stamp++; this.emit(); }
     } finally {
       this.busy = false;
     }

@@ -42,8 +42,8 @@ function cartHtml(module: number, player: Player, cartIndex: number): string {
 
 /** Draws PL400 `module`: the top screw, its audio flux capacitor, four carts and the name. Why: the carts view draws four PL400s. */
 export function pl400Html(module: number): string {
-  const player = carts.s.modules[module]!;
-  const trackCount = carts.s.tracks.length;
+  const player = carts.state.modules[module]!;
+  const trackCount = carts.state.tracks.length;
   return `<section class="wbs-mod pl400-mod" data-pl="${module}" aria-label="PL400 cart player #${module + 1}" title="${escapeHtml(`PL400 #${module + 1}: four carts on ${player.flow} (stereo)${carts.online ? '' : ' · start the Ward-Beck Audio Tap: it plays the carts'}`)}">
     <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${module}" aria-label="${escapeHtml(`PL400 #${module + 1}: the next four tracks`)}" title="${escapeHtml(`The next four tracks (now ${player.offset + 1}-${player.offset + CARTS} of ${trackCount})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
     <div class="pl-eye"><canvas data-pl-eye="${module}" role="img" aria-label="${escapeHtml(`PL400 #${module + 1}: the audio flux capacitor of ${player.flow}`)}"></canvas></div>
@@ -54,7 +54,7 @@ export function pl400Html(module: number): string {
 
 /** Updates the screens and keys of PL400 `module` after each answer of the TAP: green and on while it plays, the key blinks in the last 10 %. Why: a full redraw on each answer costs too much. */
 export function paintPl400(root: ParentNode, module: number): void {
-  const player = carts.s.modules[module]!;
+  const player = carts.state.modules[module]!;
   player.carts.forEach((cart, cartIndex) => {
     const id = `${module}:${cartIndex}`;
     const screen = root.querySelector<HTMLElement>(`[data-pl-pick="${id}"]`);
