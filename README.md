@@ -51,6 +51,9 @@ left end of the bucket. Then each PL400 plays four tracks of the playlist.
 - All four carts can play at the same time. They add together on one stereo flow.
 - A file loads into memory first. The screen shows `LOADING` until it can play.
 
+A new Tap also lists the sample tracks (`SHLOCK/`) and puts them in the empty places of the playlist, one time. A track
+that you put there stays.
+
 ## Controls
 
 | Control | What it does |

@@ -21,16 +21,20 @@ import { tapBase } from '../../src/core/tap-base';
 const DAEMON = tapBase();
 
 /** One cart as /api/carts gives it: track, name, length and position in seconds, and its state. */
-export interface Cart { track: string; name: string; secs: number; pos_s: number; playing: boolean; loop: boolean; ready: boolean; error: string }
+export interface Cart { track: string; name: string; 'secs': number; 'pos_s': number; playing: boolean; loop: boolean; ready: boolean; error: string }
 /** One PL400: its output flow, its first place in the playlist, and its four carts. */
 export interface Player { flow: string; offset: number; carts: Cart[] }
 /** One file of the library: path, name and length in seconds. */
-export interface LibraryTrack { path: string; name: string; secs: number }
+export interface LibraryTrack { path: string; name: string; 'secs': number }
 /** The whole state of GET /api/carts. Why: the faces draw from this one object. */
 export interface Carts {
-  dir: string; library: LibraryTrack[]; playlists: string[]; current: string; dirty: boolean; tracks: string[];
+  'dir': string; library: LibraryTrack[]; playlists: string[]; current: string; dirty: boolean; tracks: string[];
   modules: Player[]; error: string;
+  /** The sample tracks in the memory of the TAP (none from a TAP that does not know them). */
+  samples?: SampleStatus;
 }
+/** The loading of the sample tracks in the TAP. */
+export interface SampleStatus { state: 'idle' | 'loading' | 'ready' | 'failed'; loaded: number; total: number; bytes: number; message: string }
 
 /** The number of PL400 modules in the rack: four, then two PL800s fill the bucket (user, 2026-12-17). */
 export const MODS = 4;
@@ -41,7 +45,7 @@ export const CARTS = 4;
 const blankCart = (): Cart => ({ track: '', name: '', secs: 0, pos_s: 0, playing: false, loop: false, ready: false, error: '' });
 /** Gives the state with no TAP: four PL400s with empty carts. Why: the rack draws before the first answer and when the TAP stops. */
 const blank = (): Carts => ({
-  dir: '', library: [], playlists: [], current: '', dirty: false, tracks: [], error: '',
+  'dir': '', library: [], playlists: [], current: '', dirty: false, tracks: [], error: '',
   modules: Array.from({ length: MODS }, (_, module) => ({ flow: `wbs-carts-pl400-${module + 1}`, offset: module * CARTS, carts: Array.from({ length: CARTS }, blankCart) })),
 });
 
@@ -82,8 +86,10 @@ class CartsClient {
     this.online = true;
     this.stamp++;
     const shape = JSON.stringify([this.state.library, this.state.playlists, this.state.current, this.state.dirty, this.state.tracks, this.state.error,
-      this.state.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
+      this.state.samples, this.state.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
+    // the rack is on screen (the client polls only then): the TAP fetches its sample tracks
+    if (this.state.samples?.state === 'idle') void this.send({ samples: true });
   }
 
   /** Gets /api/carts once. With no answer, the state goes blank and offline. */

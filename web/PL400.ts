@@ -21,6 +21,7 @@
 
 import { carts, ending, CARTS, type Player } from './carts';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
+import { maskingTape } from '../../src/modules/masking-tape';
 
 /** Escapes text for HTML (HyperText Markup Language). */
 const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
@@ -33,6 +34,7 @@ function cartHtml(module: number, player: Player, cartIndex: number): string {
   const what = cart.track ? `${cart.name}${cart.error ? ` · ${cart.error}` : ''}` : 'empty: click to pick a track';
   return `<div class="wbs-mod-grp pl-cart" data-pl-cart="${module}:${cartIndex}">
       <span class="dm-name pl-scr" role="button" tabindex="0" aria-haspopup="listbox" data-pl-pick="${module}:${cartIndex}" aria-label="${escapeHtml(`PL400 #${module + 1} cart ${cartIndex + 1}: ${what}`)}" title="${escapeHtml(what)}"></span>
+      <div class="pl-label">${cart.track ? maskingTape(null, '', cart.name, { seed: cart.track }) : ''}</div>
       <div class="pl-keys">
         <button type="button" class="wbs-key pl-play" data-pl-play="${module}:${cartIndex}" aria-pressed="false"${on && cart.track ? '' : ' disabled'} title="${escapeHtml(cart.track ? `PLAY ${cart.name}: from the top; again to stop` : 'an empty cart')}">${place}</button>
         <button type="button" class="wbs-key pl-loop${cart.loop ? ' active' : ''}" data-pl-loop="${module}:${cartIndex}" aria-pressed="${cart.loop}"${on ? '' : ' disabled'} title="LOOP: at its end the cart starts again">LOOP</button>
