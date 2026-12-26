@@ -30,6 +30,8 @@ export interface LibraryTrack { path: string; name: string; 'secs': number }
 export interface Carts {
   'dir': string; library: LibraryTrack[]; playlists: string[]; current: string; dirty: boolean; tracks: string[];
   modules: Player[]; error: string;
+  /** MATCH (loudness-matched playout); undefined with a TAP that has none. */
+  match?: boolean;
   /** The sample tracks in the memory of the TAP (none from a TAP that does not know them). */
   samples?: SampleStatus;
 }
@@ -85,7 +87,7 @@ class CartsClient {
     this.state = { ...blank(), ...reply } as Carts;
     this.online = true;
     this.stamp++;
-    const shape = JSON.stringify([this.state.library, this.state.playlists, this.state.current, this.state.dirty, this.state.tracks, this.state.error,
+    const shape = JSON.stringify([this.state.library, this.state.playlists, this.state.current, this.state.dirty, this.state.tracks, this.state.error, this.state.match,
       this.state.samples, this.state.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
     // the rack is on screen (the client polls only then): the TAP fetches its sample tracks
