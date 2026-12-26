@@ -22,9 +22,8 @@
 import { carts, ending, CARTS, type Player } from './carts';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 import { maskingTape } from '../../src/modules/masking-tape';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (text: unknown) => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The number of characters in each row of the screen. Why: the carts view uses the same width. */
 export const PL_COLUMNS = 8;
 
@@ -33,10 +32,10 @@ function cartHtml(module: number, player: Player, cartIndex: number): string {
   const cart = player.carts[cartIndex]!, place = player.offset + cartIndex + 1, on = carts.online;
   const what = cart.track ? `${cart.name}${cart.error ? ` · ${cart.error}` : ''}` : 'empty: click to pick a track';
   return `<div class="wbs-mod-grp pl-cart" data-pl-cart="${module}:${cartIndex}">
-      <span class="dm-name pl-scr" role="button" tabindex="0" aria-haspopup="listbox" data-pl-pick="${module}:${cartIndex}" aria-label="${escapeHtml(`PL400 #${module + 1} cart ${cartIndex + 1}: ${what}`)}" title="${escapeHtml(what)}"></span>
+      <span class="dm-name pl-scr" role="button" tabindex="0" aria-haspopup="listbox" data-pl-pick="${module}:${cartIndex}" aria-label="${escapeMarkup(`PL400 #${module + 1} cart ${cartIndex + 1}: ${what}`)}" title="${escapeMarkup(what)}"></span>
       <div class="pl-label">${cart.track ? maskingTape(null, '', cart.name, { seed: cart.track }) : ''}</div>
       <div class="pl-keys">
-        <button type="button" class="wbs-key pl-play" data-pl-play="${module}:${cartIndex}" aria-pressed="false"${on && cart.track ? '' : ' disabled'} title="${escapeHtml(cart.track ? `PLAY ${cart.name}: from the top; again to stop` : 'an empty cart')}">${place}</button>
+        <button type="button" class="wbs-key pl-play" data-pl-play="${module}:${cartIndex}" aria-pressed="false"${on && cart.track ? '' : ' disabled'} title="${escapeMarkup(cart.track ? `PLAY ${cart.name}: from the top; again to stop` : 'an empty cart')}">${place}</button>
         <button type="button" class="wbs-key pl-loop${cart.loop ? ' active' : ''}" data-pl-loop="${module}:${cartIndex}" aria-pressed="${cart.loop}"${on ? '' : ' disabled'} title="LOOP: at its end the cart starts again">LOOP</button>
       </div>
     </div>`;
@@ -46,9 +45,9 @@ function cartHtml(module: number, player: Player, cartIndex: number): string {
 export function pl400Html(module: number): string {
   const player = carts.state.modules[module]!;
   const trackCount = carts.state.tracks.length;
-  return `<section class="wbs-mod pl400-mod" data-pl="${module}" aria-label="PL400 cart player #${module + 1}" title="${escapeHtml(`PL400 #${module + 1}: four carts on ${player.flow} (stereo)${carts.online ? '' : ' · start the Ward-Beck Audio Tap: it plays the carts'}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${module}" aria-label="${escapeHtml(`PL400 #${module + 1}: the next four tracks`)}" title="${escapeHtml(`The next four tracks (now ${player.offset + 1}-${player.offset + CARTS} of ${trackCount})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
-    <div class="pl-eye"><canvas data-pl-eye="${module}" role="img" aria-label="${escapeHtml(`PL400 #${module + 1}: the audio flux capacitor of ${player.flow}`)}"></canvas></div>
+  return `<section class="wbs-mod pl400-mod" data-pl="${module}" aria-label="PL400 cart player #${module + 1}" title="${escapeMarkup(`PL400 #${module + 1}: four carts on ${player.flow} (stereo)${carts.online ? '' : ' · start the Ward-Beck Audio Tap: it plays the carts'}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${module}" aria-label="${escapeMarkup(`PL400 #${module + 1}: the next four tracks`)}" title="${escapeMarkup(`The next four tracks (now ${player.offset + 1}-${player.offset + CARTS} of ${trackCount})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
+    <div class="pl-eye"><canvas data-pl-eye="${module}" role="img" aria-label="${escapeMarkup(`PL400 #${module + 1}: the audio flux capacitor of ${player.flow}`)}"></canvas></div>
     ${Array.from({ length: CARTS }, (_, cartIndex) => cartHtml(module, player, cartIndex)).join('')}
     <div class="wbs-mod-does">CART PLAYER</div>
   </section>`;
