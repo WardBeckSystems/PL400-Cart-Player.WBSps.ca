@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The client of the CARTS rack. The TAP plays the carts (Cart-Library.WBSps.ca/rust, /api/carts).
+ * The client of the CARTS rack. The TAP plays the carts (SUB MODULE - Cart-Library.WBSps.ca/rust, /api/carts).
  *
  * - The LIBRARY is a folder of audio files (~/Music/Carts).
  * - A PLAYLIST puts its tracks on the four PL400s, four carts each, in order.
