@@ -21,3 +21,5 @@
 /* the audio flux capacitor of the module's flow (user, 2026-12-17): a square in the share of a cart, never taller than the module allows */
 .pl400-mod .pl-eye { flex: 1 1 0; min-height: 0; max-height: 140px; display: flex; justify-content: center; align-items: center; padding: 4px 8px 0; }
 .pl400-mod .pl-eye canvas { height: 100%; max-width: 100%; aspect-ratio: 1; display: block; }
+/* a blink stops for a user who asks for less motion (docs/MASTER-GUIDE.md) */
+@media (prefers-reduced-motion: reduce) { .pl400-mod .pl-play.pl-ending::after { animation: none; } }
