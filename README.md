@@ -106,10 +106,7 @@ Hold the model number PL400 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#carts](https://xtm.wbsps.ca/#carts). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-1. PICK a track on a red screen.
-2. PUSH LOOP to repeat the track.
-3. PUSH the number key to play or stop.
-4. WATCH the number key light as it plays.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 Put files in the library with the [M748L Cart Library](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca), at the
