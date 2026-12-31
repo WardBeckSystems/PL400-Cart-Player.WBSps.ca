@@ -37,6 +37,8 @@ Start the Audio Tap (`http://localhost:8467`) and open the XTM.
    last 10 %. Push PLAY again. Make sure that the cart stops.
 4. Latch LOOP. Make sure that the cart starts again at its end.
 5. Click the top screw. Make sure that the next four tracks of the playlist show.
+6. Push MATCH on the M748L. Make sure that each cart shows its gain, or NOT MEASURED. Push COMPARE and play two carts one
+   after the other. Make sure that the first stops, and that both sound equally loud.
 
 Last test by hand: not recorded.
 

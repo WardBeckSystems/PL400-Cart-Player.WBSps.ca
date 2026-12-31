@@ -61,6 +61,8 @@ that you put there stays.
 | Red selector | The track of the cart, on a two-row red dot-matrix screen. A click opens the library to pick another track (written into the playlist at the place of the cart). Green while the cart plays. |
 | PLAY key | Its cap shows the place of the cart in the playlist. Push: the track plays from the start. Push again: it stops. On while it plays. It **blinks in the last 10 %**. |
 | LOOP key | Next to PLAY. Latches. At the end, the cart starts again. |
+| Match line | Under the keys of each cart. **MATCH +3.2 dB**: the gain of this play (or of the next one, when the cart is stopped). **PEAK** after it: the true peak of the file is at −1 dBTP, so it plays under the wanted loudness. **NOT MEASURED**: the file plays at its own level; the tooltip says why. **NO MATCH**: MATCH on the M748L is off. The gain is applied while the cart plays; the file is not changed. |
+| COMPARE key | For candidates of one sound. A push of a cart stops the other one. With MATCH on, all four carts play at the loudness that each of them can reach. It is off at each start of the Tap. |
 | Audio flux capacitor | The stereo picture of the flow of this PL400, below the top screw. |
 | Top screw | The next four tracks of the playlist. After the last track, it goes back to the start. |
 
@@ -111,6 +113,7 @@ The Tap answers on `http://localhost:8467`. The answers below are from a Tap wit
 GET  /api/carts    {dir, library, playlists, current, dirty, tracks, modules: [{flow, offset, carts}], error, running}
 POST /api/carts    a change; the answer is the new state
                    {"play": [m, c]}   {"loop": [m, c]}   {"screw": m}   {"assign": [m, c], "track": path}
+                   {"compare": m}
                    {"select": name}   {"save": true}     {"save_as": name}   {"delete": name}
                    {"rescan": true}   {"add": path}      {"remove": place}   {"move": [place, -1 | 1]}
 ```

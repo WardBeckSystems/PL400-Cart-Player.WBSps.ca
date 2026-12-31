@@ -10,6 +10,9 @@
  *   PLAY               The key of the cart, with its place in the playlist on the cap. Push: the track plays from the
  *                      start. Push again: it stops. On while it plays. It blinks in the last 10 %.
  *   LOOP               Latches. At the end, the cart starts again.
+ *   the match line     MATCH and its gain in decibels, NOT MEASURED, or NO MATCH (WBSps.ca-Site-building-tools#155). PEAK:
+ *                      the true peak of the file holds it under the wanted loudness.
+ * COMPARE, under the carts: the four carts are candidates of one sound. One plays at a time, all at one loudness.
  * The top screw moves the module on by four tracks in the playlist. After the last track, it goes back to the start.
  * Under the top, the audio flux capacitor of the module's stereo flow (user, 2026-12-17: "these all should have audio eyes"),
  * drawn by src/views/carts-view.ts.
@@ -19,13 +22,38 @@
  * Why a separate file: each module face has its own file. Used by: src/views/carts-view.ts.
  */
 
-import { carts, ending, CARTS, type Player } from './carts';
+import { carts, ending, CARTS, type Cart, type Player } from './carts';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 import { maskingTape } from '../../src/modules/masking-tape';
 import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The number of characters in each row of the screen. Why: the carts view uses the same width. */
 export const PL_COLUMNS = 8;
+
+/** Gives a number with its sign and one decimal place. */
+const signed = (value: number): string => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1)}`;
+
+/** Gives the match line of a cart and its explanation. Why: a listener must always see if a file plays at its own level. */
+export function matchLine(cart: Cart): { text: string; title: string } {
+  const matching = cart.matching;
+  if (!cart.track || !matching) return { text: '', title: '' };
+  if (matching.state === 'off') return { text: 'NO MATCH', title: 'MATCH is off: the file plays at its own level' };
+  if (matching.state === 'not measured') return { text: 'NOT MEASURED', title: `Not matched, the file plays at its own level: ${matching.reason}` };
+  const loudness = `${signed(matching.plays_at_lufs ?? 0)} LUFS (Loudness Units relative to Full Scale)`;
+  return {
+    text: `MATCH ${signed(matching.gain_db)} dB${matching.held_by_peak ? ' PEAK' : ''}`,
+    title: `Plays at ${loudness}${matching.held_by_peak ? ': its true peak is at the ceiling, so it goes no higher' : ''}. The file is not changed`,
+  };
+}
+
+/** Gives the command of a key of the PL400s for the TAP; null: the key is not one of them. */
+export function pl400Command(button: HTMLElement): Record<string, unknown> | null {
+  const { plPlay, plLoop, plScrew, plCompare } = button.dataset;
+  if (plPlay) return { play: plPlay.split(':').map(Number) };
+  if (plLoop) return { loop: plLoop.split(':').map(Number) };
+  if (plScrew) return { screw: +plScrew };
+  return plCompare ? { compare: +plCompare } : null;
+}
 
 /** Draws cart `cartIndex` of PL400 `module`: its screen, PLAY and LOOP. Why: the four carts have the same layout. */
 function cartHtml(module: number, player: Player, cartIndex: number): string {
@@ -38,6 +66,7 @@ function cartHtml(module: number, player: Player, cartIndex: number): string {
         <button type="button" class="wbs-key pl-play" data-pl-play="${module}:${cartIndex}" aria-pressed="false"${on && cart.track ? '' : ' disabled'} title="${escapeMarkup(cart.track ? `PLAY ${cart.name}: from the top; again to stop` : 'an empty cart')}">${place}</button>
         <button type="button" class="wbs-key pl-loop${cart.loop ? ' active' : ''}" data-pl-loop="${module}:${cartIndex}" aria-pressed="${cart.loop}"${on ? '' : ' disabled'} title="LOOP: at its end the cart starts again">LOOP</button>
       </div>
+      <div class="pl-match" data-pl-match="${module}:${cartIndex}"></div>
     </div>`;
 }
 
@@ -49,6 +78,7 @@ export function pl400Html(module: number): string {
     <div class="wbs-mod-top"><span>WBS</span><button type="button" class="wbs-screw pl-screw" data-pl-screw="${module}" aria-label="${escapeMarkup(`PL400 #${module + 1}: the next four tracks`)}" title="${escapeMarkup(`The next four tracks (now ${player.offset + 1}-${player.offset + CARTS} of ${trackCount})`)}"${carts.online ? '' : ' disabled'}></button><span>PL400</span></div>
     <div class="pl-eye"><canvas data-pl-eye="${module}" role="img" aria-label="${escapeMarkup(`PL400 #${module + 1}: the audio flux capacitor of ${player.flow}`)}"></canvas></div>
     ${Array.from({ length: CARTS }, (_, cartIndex) => cartHtml(module, player, cartIndex)).join('')}
+    <button type="button" class="wbs-key pl-compare${player.compare ? ' active' : ''}" data-pl-compare="${module}" aria-pressed="${!!player.compare}"${carts.online && player.compare !== undefined ? '' : ' disabled'} title="COMPARE: one cart plays at a time, and with MATCH on all four play at the loudness that each can reach">COMPARE</button>
     <div class="wbs-mod-does">CART PLAYER</div>
   </section>`;
 }
@@ -68,5 +98,8 @@ export function paintPl400(root: ParentNode, module: number): void {
       play.setAttribute('aria-pressed', String(cart.playing));
       play.classList.toggle('pl-ending', ending(cart));
     }
+    const match = root.querySelector<HTMLElement>(`[data-pl-match="${id}"]`);
+    const { text: words, title } = matchLine(cart);
+    if (match && (match.textContent !== words || match.title !== title)) { match.textContent = words; match.title = title; match.dataset.state = cart.matching?.state ?? ''; }
   });
 }

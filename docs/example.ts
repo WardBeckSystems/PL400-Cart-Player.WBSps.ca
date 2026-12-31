@@ -4,7 +4,7 @@
  * Why: the shortest use of the face outside the CARTS view.
  */
 import { carts } from '../web/carts';
-import { paintPl400, pl400Html } from '../web/PL400';
+import { paintPl400, pl400Command, pl400Html } from '../web/PL400';
 
 /** Shows PL400 #1 in `host`. */
 export function showPl400(host: HTMLElement): void {
@@ -12,8 +12,9 @@ export function showPl400(host: HTMLElement): void {
   carts.onChange(draw);
   carts.watch(host); // polls only while `host` shows
   host.addEventListener('click', (clickEvent) => {
-    const play = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-pl-play]')?.dataset.plPlay;
-    if (play) void carts.send({ play: play.split(':').map(Number) });
+    const button = (clickEvent.target as HTMLElement).closest('button');
+    const command = button && pl400Command(button);
+    if (command) void carts.send(command);
   });
   draw();
 }

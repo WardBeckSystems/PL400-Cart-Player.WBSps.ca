@@ -20,10 +20,12 @@ import { tapBase } from '../../src/core/tap-base';
 /** The address of the TAP. */
 const DAEMON = tapBase();
 
-/** One cart as /api/carts gives it: track, name, length and position in seconds, and its state. */
-export interface Cart { track: string; name: string; 'secs': number; 'pos_s': number; playing: boolean; loop: boolean; ready: boolean; error: string }
-/** One PL400: its output flow, its first place in the playlist, and its four carts. */
-export interface Player { flow: string; offset: number; carts: Cart[] }
+/** What MATCH does to a cart: to this play while it plays, else to the next one. The gain is decibels, the loudness LUFS (Loudness Units relative to Full Scale). */
+export interface Matching { state: 'off' | 'not measured' | 'matched'; 'gain_db': number; 'plays_at_lufs': number | null; held_by_peak: boolean; reason: string }
+/** One cart as /api/carts gives it: track, name, length and position in seconds, and its state. `matching` is undefined with a TAP that does not tell it. */
+export interface Cart { track: string; name: string; 'secs': number; 'pos_s': number; playing: boolean; loop: boolean; ready: boolean; error: string; matching?: Matching }
+/** One PL400: its output flow, its first place in the playlist, and its four carts. `compare` (one cart at a time, all at one loudness) is undefined with a TAP that has none. */
+export interface Player { flow: string; offset: number; carts: Cart[]; compare?: boolean }
 /** One file of the library: path, name and length in seconds. */
 export interface LibraryTrack { path: string; name: string; 'secs': number }
 /** The whole state of GET /api/carts. Why: the faces draw from this one object. */
@@ -88,7 +90,7 @@ class CartsClient {
     this.online = true;
     this.stamp++;
     const shape = JSON.stringify([this.state.library, this.state.playlists, this.state.current, this.state.dirty, this.state.tracks, this.state.error, this.state.match,
-      this.state.samples, this.state.modules.map((module) => [module.offset, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
+      this.state.samples, this.state.modules.map((module) => [module.offset, module.compare, module.carts.map((cart) => [cart.track, cart.loop, cart.ready, cart.error])])]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
     // the rack is on screen (the client polls only then): the TAP fetches its sample tracks
     if (this.state.samples?.state === 'idle') void this.send({ samples: true });
