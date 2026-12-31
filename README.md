@@ -13,6 +13,74 @@ The **PL400** cart player of the Ward-Beck XTM: four carts on one module.
 - The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
   files").
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### PL400 Cart Player
+
+#### What it is for
+
+The PL400 plays short pieces of sound, such as jingles and effects, each from its own key. Use it when a sound must start at the moment that you push. One module has four carts, and the bucket has four modules.
+
+#### How it works
+
+Each cart holds one track of the playlist. The Audio Tap plays the tracks and adds the four carts of the module to one stereo flow, wbs-carts-pl400- with the module number. MATCH on the M748L gives each track a gain, so that they all sound equally loud. The file itself does not change.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Top screw** | Puts the next four tracks of the playlist on the four carts. After the last track it goes back to the start. |
+| 2 | **Audio flux capacitor** | Shows the stereo picture of the sound of this PL400. |
+| 3 | **Cart screens** | Show the name of the track: red when it is ready, green while it plays, and LOADING while the Tap reads it. Click a screen to pick another track. |
+| 4 | **PLAY keys** | Play the track from the start. A second push stops it. The cap has the place of the track in the playlist, and the key blinks in the last 10 % of the track. |
+| 5 | **LOOP** | Makes the cart start again at the end of the track. It stays in until you push it again. |
+| 6 | **Match line** | Shows the gain that the track gets, such as MATCH +3.2 dB. PEAK means that the peaks of the file limit the gain. NOT MEASURED and NO MATCH mean that the file plays at its own level. |
+| 7 | **COMPARE** | Lets only one cart of the module play at a time, all at one loudness when MATCH is on. It is off after each start of the Tap. |
+
+#### How to play a jingle
+
+1. Click a red cart screen and pick the jingle.
+2. Wait until the screen shows its name.
+3. Pick the flow of this PL400 as the source of a console channel.
+4. Push the numbered PLAY key when the jingle must start.
+
+**Result:** The screen is green, and the key blinks before the end.
+
+#### How to play a bed under a talk
+
+1. Pick the bed on a cart.
+2. Push LOOP until it is lit.
+3. Push PLAY.
+4. Set the level on the console channel.
+5. Push PLAY again to stop the bed.
+
+**Result:** The music goes on until you stop it.
+
+#### How to choose between four versions of a sound
+
+1. Pick one version on each cart.
+2. Push COMPARE.
+3. Push the PLAY keys one after the other.
+
+**Result:** Each new push stops the version before it, so you hear them in turn.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The PLAY key is grey. | The cart is empty, or the Audio Tap does not run. | Click the screen and pick a track, or start the Tap. |
+| A second cart stops the first one. | COMPARE is on. | Push COMPARE to turn it off. |
+| One track is quieter than the others, and its line shows PEAK. | Its peaks are at the limit, so the Tap cannot make it louder. | Lower the other tracks on the console, or use a file with lower peaks. |
+| All the tracks changed. | Somebody pushed the top screw. | Push the screw until your tracks are back. |
+
+#### Good to know
+
+- The library folder of the Tap is Music/Carts in your home folder. It plays WAV, AIFF, FLAC, MP3, AAC, ALAC and Ogg Vorbis files.
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->

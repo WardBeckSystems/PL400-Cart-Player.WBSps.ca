@@ -1,0 +1,118 @@
+{
+  "modules": [
+    {
+      "model": "PL400",
+      "name": "Cart Player",
+      "purpose": "The PL400 plays short pieces of sound, such as jingles and effects, each from its own key. Use it when a sound must start at the moment that you push. One module has four carts, and the bucket has four modules.",
+      "works": "Each cart holds one track of the playlist. The Audio Tap plays the tracks and adds the four carts of the module to one stereo flow, wbs-carts-pl400- with the module number. MATCH on the M748L gives each track a gain, so that they all sound equally loud. The file itself does not change.",
+      "controls": [
+        {
+          "name": "Top screw",
+          "does": "Puts the next four tracks of the playlist on the four carts. After the last track it goes back to the start.",
+          "match": [
+            ".pl-screw"
+          ]
+        },
+        {
+          "name": "Audio flux capacitor",
+          "does": "Shows the stereo picture of the sound of this PL400.",
+          "match": [
+            "[data-pl-eye]"
+          ]
+        },
+        {
+          "name": "Cart screens",
+          "does": "Show the name of the track: red when it is ready, green while it plays, and LOADING while the Tap reads it. Click a screen to pick another track.",
+          "match": [
+            ".pl-scr"
+          ]
+        },
+        {
+          "name": "PLAY keys",
+          "does": "Play the track from the start. A second push stops it. The cap has the place of the track in the playlist, and the key blinks in the last 10 % of the track.",
+          "match": [
+            ".pl-play"
+          ]
+        },
+        {
+          "name": "LOOP",
+          "does": "Makes the cart start again at the end of the track. It stays in until you push it again.",
+          "match": [
+            ".pl-loop"
+          ]
+        },
+        {
+          "name": "Match line",
+          "does": "Shows the gain that the track gets, such as MATCH +3.2 dB. PEAK means that the peaks of the file limit the gain. NOT MEASURED and NO MATCH mean that the file plays at its own level.",
+          "match": [
+            ".pl-match"
+          ]
+        },
+        {
+          "name": "COMPARE",
+          "does": "Lets only one cart of the module play at a time, all at one loudness when MATCH is on. It is off after each start of the Tap.",
+          "match": [
+            ".pl-compare"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "play a jingle",
+          "steps": [
+            "Click a red cart screen and pick the jingle.",
+            "Wait until the screen shows its name.",
+            "Pick the flow of this PL400 as the source of a console channel.",
+            "Push the numbered PLAY key when the jingle must start."
+          ],
+          "result": "The screen is green, and the key blinks before the end."
+        },
+        {
+          "title": "play a bed under a talk",
+          "steps": [
+            "Pick the bed on a cart.",
+            "Push LOOP until it is lit.",
+            "Push PLAY.",
+            "Set the level on the console channel.",
+            "Push PLAY again to stop the bed."
+          ],
+          "result": "The music goes on until you stop it."
+        },
+        {
+          "title": "choose between four versions of a sound",
+          "steps": [
+            "Pick one version on each cart.",
+            "Push COMPARE.",
+            "Push the PLAY keys one after the other."
+          ],
+          "result": "Each new push stops the version before it, so you hear them in turn."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The PLAY key is grey.",
+          "cause": "The cart is empty, or the Audio Tap does not run.",
+          "remedy": "Click the screen and pick a track, or start the Tap."
+        },
+        {
+          "sign": "A second cart stops the first one.",
+          "cause": "COMPARE is on.",
+          "remedy": "Push COMPARE to turn it off."
+        },
+        {
+          "sign": "One track is quieter than the others, and its line shows PEAK.",
+          "cause": "Its peaks are at the limit, so the Tap cannot make it louder.",
+          "remedy": "Lower the other tracks on the console, or use a file with lower peaks."
+        },
+        {
+          "sign": "All the tracks changed.",
+          "cause": "Somebody pushed the top screw.",
+          "remedy": "Push the screw until your tracks are back."
+        }
+      ],
+      "notes": [
+        "The library folder of the Tap is Music/Carts in your home folder. It plays WAV, AIFF, FLAC, MP3, AAC, ALAC and Ogg Vorbis files."
+      ]
+    }
+  ]
+}
