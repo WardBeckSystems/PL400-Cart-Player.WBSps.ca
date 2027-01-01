@@ -226,7 +226,7 @@ Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.
 
 | Export | File | What it is |
 |---|---|---|
-| `const PL_COLUMNS` | [web/PL400.ts](web/PL400.ts) | The number of characters in each row of the screen. |
+| `const PL400_COLUMNS` | [web/PL400.ts](web/PL400.ts) | The number of characters in each row of the screen. |
 | `pl400Html(module)` | [web/PL400.ts](web/PL400.ts) | Draws PL400 `module`: the top screw, its audio flux capacitor, four carts and the name. |
 | `paintPl400(root, module)` | [web/PL400.ts](web/PL400.ts) | Updates the screens and keys of PL400 `module` after each answer of the TAP: green and on while it plays, the key blinks in the last 10 %. |
 | `const MODS` | [web/carts.ts](web/carts.ts) | The number of PL400 modules in the bucket: four, then two PL800s fill the bucket. |

@@ -28,7 +28,7 @@ import { maskingTape } from '../../src/modules/masking-tape';
 import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The number of characters in each row of the screen. Why: the carts view uses the same width. */
-export const PL_COLUMNS = 8;
+export const PL400_COLUMNS = 8;
 
 /** Gives a number with its sign and one decimal place. */
 const signed = (value: number): string => `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1)}`;
@@ -48,11 +48,11 @@ export function matchLine(cart: Cart): { text: string; title: string } {
 
 /** Gives the command of a key of the PL400s for the TAP; null: the key is not one of them. */
 export function pl400Command(button: HTMLElement): Record<string, unknown> | null {
-  const { plPlay, plLoop, plScrew, plCompare } = button.dataset;
-  if (plPlay) return { play: plPlay.split(':').map(Number) };
-  if (plLoop) return { loop: plLoop.split(':').map(Number) };
-  if (plScrew) return { screw: +plScrew };
-  return plCompare ? { compare: +plCompare } : null;
+  const { plPlay: playKey, plLoop: loopKey, plScrew: screwKey, plCompare: compareKey } = button.dataset;
+  if (playKey) return { play: playKey.split(':').map(Number) };
+  if (loopKey) return { loop: loopKey.split(':').map(Number) };
+  if (screwKey) return { screw: +screwKey };
+  return compareKey ? { compare: +compareKey } : null;
 }
 
 /** Draws cart `cartIndex` of PL400 `module`: its screen, PLAY and LOOP. Why: the four carts have the same layout. */
@@ -91,7 +91,7 @@ export function paintPl400(root: ParentNode, module: number): void {
     const screen = root.querySelector<HTMLElement>(`[data-pl-pick="${id}"]`);
     const text = cart.track ? (cart.ready || cart.error ? cart.name : 'LOADING') : '';
     const look = `${text}|${cart.playing}`;
-    if (screen && screen.dataset.dm !== look) { screen.dataset.dm = look; setDotName(screen, text, PL_COLUMNS, cart.playing ? 'green' : 'red', 2); }
+    if (screen && screen.dataset.dm !== look) { screen.dataset.dm = look; setDotName(screen, text, PL400_COLUMNS, cart.playing ? 'green' : 'red', 2); }
     const play = root.querySelector<HTMLElement>(`[data-pl-play="${id}"]`);
     if (play) {
       play.classList.toggle('active', cart.playing);
